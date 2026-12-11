@@ -1,0 +1,50 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#c62828">
+<title>Order karo</title><link rel="stylesheet" href="s.css"></head><body>
+<div class="top"><h1 id="nm"></h1><span class="chip" id="tb"></span></div>
+<div class="tabs" id="tabs"></div><div class="wrap" id="menu"></div>
+<button class="bar" id="bar" hidden><span id="bc"></span><span>Order dekho →</span></button>
+<div class="wrap" id="rev" hidden>
+ <h2>Aapka order · <span id="rt"></span></h2>
+ <div class="card"><div id="lines"></div><div class="row tot"><span>Total</span><span id="tt"></span></div></div>
+ <label>Kuch kehna hai? (optional)</label><textarea id="note" rows="2" placeholder="jaise: kam teekha"></textarea>
+ <button class="wa" id="send">Order bhejo WhatsApp pe</button>
+ <button class="btn ghost" id="back">← Aur add karo</button>
+</div>
+<div class="wrap" id="done" hidden>
+ <div class="card" style="text-align:center">
+  <h2>Order bhej diya ✓</h2><p>Table <b id="dt"></b> · #<b id="di"></b></p>
+  <p>Agar WhatsApp nahi khula, niche dobara dabao.</p>
+  <a class="wa" id="again" target="_blank">WhatsApp pe dobara bhejo</a>
+  <hr><h2 class="tot" id="da"></h2><small>Exact amount UPI se do</small>
+  <div class="qr" id="pq"></div><a class="btn" id="pay">UPI app kholo</a>
+ </div>
+ <button class="btn ghost" id="new">Naya order</button>
+</div>
+<script src="config.js"></script><script src="qr.js"></script><script src="common.js"></script>
+<script>
+const T=new URLSearchParams(location.search).get("t")||"1",cats=parseMenu(D.menu),items=[],cart={};
+cats.forEach(c=>c.items.forEach(i=>{i.id=items.length;items.push(i)}));
+$("#nm").textContent=D.name;$("#tb").textContent="Table "+T;document.title=D.name;
+$("#tabs").innerHTML=cats.map((c,i)=>`<button data-i="${i}">${esc(c.n)}</button>`).join("");
+$("#tabs").onclick=e=>{const i=e.target.dataset.i;if(i!=null)$("#c"+i).scrollIntoView({behavior:"smooth",block:"start"})};
+function draw(){$("#menu").innerHTML=cats.map((c,k)=>`<h2 class="cat" id="c${k}" style="scroll-margin-top:120px">${esc(c.n)}</h2>`+c.items.map(i=>{const q=cart[i.id]||0;
+return `<div class="it"><div><b>${esc(i.n)}</b><span>₹${i.p}</span></div>`+(q?`<div class="step"><button data-d="-1" data-id="${i.id}">−</button><i>${q}</i><button data-d="1" data-id="${i.id}">+</button></div>`:`<button class="add" data-d="1" data-id="${i.id}">ADD</button>`)+`</div>`}).join("")).join("");
+const n=Object.values(cart).reduce((a,b)=>a+b,0),t=total();$("#bar").hidden=!n;$("#bc").textContent=n+" items · ₹"+t}
+const lines=()=>items.filter(i=>cart[i.id]).map(i=>({n:i.n,q:cart[i.id],p:i.p}));
+const total=()=>lines().reduce((a,l)=>a+l.q*l.p,0);
+$("#menu").onclick=e=>{const b=e.target.closest("[data-id]");if(!b)return;const id=b.dataset.id;cart[id]=Math.max(0,(cart[id]||0)+ +b.dataset.d);draw()};
+function show(w){["menu","rev","done"].forEach(x=>$("#"+x).hidden=x!=w);$("#tabs").hidden=w!="menu";$("#bar").hidden=w!="menu"||!total();scrollTo(0,0)}
+$("#bar").onclick=()=>{$("#rt").textContent="Table "+T;$("#lines").innerHTML=lines().map(l=>`<div class="row"><span>${l.q} × ${esc(l.n)}</span><span>₹${l.q*l.p}</span></div>`).join("");$("#tt").textContent="₹"+total();show("rev")};
+$("#back").onclick=()=>show("menu");
+$("#send").onclick=()=>{const id=Math.random().toString(36).slice(2,6).toUpperCase(),l=lines(),t=total(),n=$("#note").value.trim();
+const o={i:id,t:T,l:l.map(x=>[x.n,x.q,x.p]),n,ts:Date.now()};
+const msg=`*NAYA ORDER · TABLE ${T}* (#${id})\n`+l.map(x=>`${x.q} × ${x.n}  ₹${x.q*x.p}`).join("\n")+`\n*TOTAL ₹${t}*`+(n?`\nNote: ${n}`:"")+`\n\nCounter mein jodo: ${page("counter.html")}#o=${enc(o)}`;
+const u="https://wa.me/"+D.wa+"?text="+encodeURIComponent(msg);
+$("#again").href=u;window.open(u,"_blank");
+$("#dt").textContent=T;$("#di").textContent=id;$("#da").textContent="₹"+t;
+const up=`upi://pay?pa=${D.upi}&pn=${encodeURIComponent(D.name)}&am=${t}&cu=INR&tn=${encodeURIComponent("Table "+T+" #"+id)}`;
+$("#pq").innerHTML=qr(up);$("#pay").href=up;show("done")};
+$("#new").onclick=()=>{for(const k in cart)delete cart[k];$("#note").value="";draw();show("menu")};
+draw();show("menu");
+</script></body></html>

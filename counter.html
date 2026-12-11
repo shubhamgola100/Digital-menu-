@@ -1,0 +1,40 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#3b2314">
+<title>Counter</title><link rel="stylesheet" href="s.css"></head><body>
+<div class="top" style="background:var(--b)"><h1 id="nm"></h1><span class="chip" id="dt"></span></div>
+<div class="wrap">
+ <div class="card" id="setup" hidden><b>Pehli baar?</b> Is phone ko counter banao.
+  <p><small>Tip: Chrome menu → "Add to Home screen" — counter ek app jaisa khulega. WhatsApp ke order message mein "Counter mein jodo" link dabao, order yahan aa jayega.</small></p>
+  <button class="btn" id="ok">Haan, ye mera counter phone hai</button></div>
+ <div class="stats"><div><b id="s1"></b>Orders</div><div><b id="s2"></b>Kamai (paid)</div><div><b id="s3"></b>Baaki</div></div>
+ <h2 class="cat">Kitchen ki parchi</h2><div id="live"></div>
+ <h2 class="cat">Ho gaye</h2><div id="old"></div>
+ <h2 class="cat">Sabse zyada bika</h2><div class="card" id="top"></div>
+ <button class="btn ghost" id="reset">Din khatam · hisaab saaf karo</button>
+ <p><small><a href="tables.html">Table QR</a> · <a href="setup.html">Setup</a></small></p>
+</div>
+<script src="config.js"></script><script src="common.js"></script>
+<script>
+$("#nm").textContent=D.name+" · Counter";
+const day=ts=>new Date(ts).toDateString();
+let O=JSON.parse(localStorage.dhabaOrders||"[]");const save=()=>localStorage.dhabaOrders=JSON.stringify(O);
+const h=location.hash.match(/o=([\w-]+)/);
+if(h){try{const o=dec(h[1]);if(!O.some(x=>x.i==o.i)){O.push(o);save()}}catch(e){alert("Order link kharab hai")}history.replaceState(null,"",location.pathname)}
+if(!localStorage.dhabaCounter)$("#setup").hidden=false;
+$("#ok").onclick=()=>{localStorage.dhabaCounter=1;$("#setup").hidden=true};
+const sum=o=>o.l.reduce((a,l)=>a+l[1]*l[2],0),tm=ts=>new Date(ts).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
+const card=o=>`<div class="card parchi ${o.done?"done":""}"><div class="row" style="border:0"><h2>Table ${esc(o.t)}</h2><small>${tm(o.ts)} · #${o.i}</small></div>
+${o.l.map(l=>`<div class="row"><b>${l[1]} × ${esc(l[0])}</b><span>₹${l[1]*l[2]}</span></div>`).join("")}
+${o.n?`<p>📝 ${esc(o.n)}</p>`:""}<div class="row tot"><span>₹${sum(o)}</span><span class="tag ${o.paid?"ok":"bad"}">${o.paid?"Paid":"Baaki"}</span></div>
+<div class="sm"><button data-a="done" data-i="${o.i}">${o.done?"Wapas":"Served ✓"}</button><button data-a="paid" data-i="${o.i}">${o.paid?"Unpaid":"Paid ₹"}</button><button data-a="del" data-i="${o.i}">✕</button></div></div>`;
+function draw(){const T=O.filter(o=>day(o.ts)==day(Date.now())).sort((a,b)=>b.ts-a.ts);$("#dt").textContent=new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+$("#s1").textContent=T.length;$("#s2").textContent="₹"+T.filter(o=>o.paid).reduce((a,o)=>a+sum(o),0);$("#s3").textContent="₹"+T.filter(o=>!o.paid).reduce((a,o)=>a+sum(o),0);
+$("#live").innerHTML=T.filter(o=>!o.done).map(card).join("")||"<small>Koi naya order nahi</small>";
+$("#old").innerHTML=T.filter(o=>o.done).map(card).join("")||"<small>—</small>";
+const m={};T.forEach(o=>o.l.forEach(l=>m[l[0]]=(m[l[0]]||0)+l[1]));
+$("#top").innerHTML=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,5).map((e,i)=>`<div class="row"><span>${["🥇","🥈","🥉","4.","5."][i]} ${esc(e[0])}</span><b>${e[1]}</b></div>`).join("")||"<small>Abhi kuch nahi</small>"}
+document.body.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const o=O.find(x=>x.i==b.dataset.i);
+if(b.dataset.a=="del"){if(!confirm("Ye order hata dein?"))return;O=O.filter(x=>x!=o)}else o[b.dataset.a]=!o[b.dataset.a];save();draw()};
+$("#reset").onclick=()=>{if(confirm("Aaj ke saare orders hata dein?")){O=O.filter(o=>day(o.ts)!=day(Date.now()));save();draw()}};
+draw();setInterval(()=>{O=JSON.parse(localStorage.dhabaOrders||"[]");draw()},15000);
+</script></body></html>

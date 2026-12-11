@@ -1,0 +1,8 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Table QR</title><link rel="stylesheet" href="s.css"></head><body>
+<div class="wrap" style="max-width:900px"><h1 id="nm"></h1><p class="np"><small>Har table ka QR khud ban gaya. Print karo aur table pe chipka do.</small></p>
+<button class="btn np" onclick="print()">Print karo</button><br><div class="grid" id="g"></div></div>
+<script src="config.js"></script><script src="qr.js"></script><script src="common.js"></script>
+<script>$("#nm").textContent=D.name;let s="";
+for(let t=1;t<=D.tables;t++)s+=`<div class="card"><b>${esc(D.name)}</b><div>TABLE</div><h1>${t}</h1><div class="qr" style="width:100%">${qr(page("index.html")+"?t="+t)}</div><div style="background:var(--r);color:#fff;border-radius:8px;padding:6px;font-weight:800">Scan karo · Order karo</div></div>`;
+$("#g").innerHTML=s;</script></body></html>

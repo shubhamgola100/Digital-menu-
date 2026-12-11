@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="hi">
+    <head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setup</title><link rel="stylesheet" href="s.css"></head>
+<body>
+<div class="wrap">
+    <h1>Restaurant setup</h1><p><small>Sirf 4 cheezein bharo, phir "Settings download" dabao.</small></p>
+<label>Restaurant Name</label><input id="n">
+<label>WhatsApp number </label>
+<input id="w" inputmode="numeric" placeholder="+919990418372">
+<label>UPI ID</label>
+<input id="u" placeholder="naam@upi">
+<label>How many tables?</label>
+<input id="t" type="number" min="1" max="60">
+<label>Menu — # se category, phir "Item - price"</label>
+<textarea id="m" rows="14"></textarea>
+<button class="btn" id="dl">Settings download</button>
+<div class="card"><b>Aage kya karna hai</b><ol>
+<li>Download hui <code>config.js</code> ko 
+    <code>dhaba-app</code> folder mein purani config.js ki jagah daalo.</li>
+<li>Poora folder <b>app.netlify.com/drop</b> pe drag and drop karo — link mil jayega.</li>
+<li>Usi link pe <code>/tables.html</code> kholo — har table ka QR print karo.</li>
+<li>Counter phone pe <code>/counter.html</code> kholo aur "Add to Home screen" karo.</li></ol>
+<details><summary>AI prompt (menu ki photo se menu text banane ke liye)</summary><p>
+    <small>Menu ki photo AI chat mein daalo aur ye likho: "Is menu ko aise format mein likho: har category ek line pe # ke saath (jaise # Roti), uske neeche har item ek line pe 'Item - price'. Sirf text do, kuch aur nahi." Jo mile wo upar Menu box mein paste karo.</small></p></details></div></div>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>$("#n").value=D.name;$("#w").value=D.wa;$("#u").value=D.upi;$("#t").value=D.tables;$("#m").value=D.menu;
+$("#dl").onclick=()=>{const w=$("#w").value.replace(/\D/g,"");if(w.length<11&&!confirm("WhatsApp number chhota lag raha hai (91 ke saath 12 digit). Phir bhi download karein?"))return;
+const c={name:$("#n").value.trim(),wa:w,upi:$("#u").value.trim(),tables:Math.max(1,+$("#t").value||1),menu:$("#m").value.trim()};
+const s="window.DHABA="+JSON.stringify(c,null,1).replace(/\u2028|\u2029/g,"")+";";
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"text/javascript"}));a.download="config.js";a.click()};
+</script
+></body></html>
