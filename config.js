@@ -1,91 +1,197 @@
 window.RESTAURANT_CONFIG={
- "name": "My Restaurant",
- "api": "",
+ "name": "love pizza2",
  "whatsapp": "919990418372",
  "upi": "9990418372@axl",
  "tables": 5,
- "setupPin": "12345678",
- "bg": "https://imgs.search.brave.com/Wjkx50uTNN1eVXdwKhz2Li49o7SV4uoB8hB5BKF6Xx0/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly90My5m/dGNkbi5uZXQvanBn/LzA3LzA5Lzk5LzIy/LzM2MF9GXzcwOTk5/MjIxOV9EdVF5MEM4/a2Q4c3RyaVg4VWhP/R3E3RUtubm92WE9i/QS5qcGc",
- "menu": [
+ "api": "https://script.google.com/macros/s/AKfycbwJJuD-5QzmyCDScl1HMbEIqRl8nTI-rZV1g-rWuosncgqmwJmMfGu5aFILuZCyMIhD/exec",
+ "setupPin": "87654321",
+ "bg": "https://imgs.search.brave.com/shgCqK-0a-kTBWdrGrkAnvbNKJY4WWBmZR3qzHggtxc/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9pbWcu/bWFnbmlmaWMuY29t/L3ByZW1pdW0tcGhv/dG8vaW50ZXJpb3It/bW9kZXJuLXVyYmFu/LXJlc3RhdXJhbnRf/MTAzMzU3OS0xODQ2/ODguanBnP3NlbXQ9/YWlzX2h5YnJpZCZ3/PTc0MCZxPTgw",
+ "menu": 
+[
   {
-   "id": 1,
-   "cat": "Starters",
-   "name": "Paneer Tikka",
-   "price": 180,
-   "veg": 1,
-   "img": "https://imgs.search.brave.com/ZIEyggLCCBhrvfKtplO8_eC5wufkYXyxdANq59P03yY/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly93d3cu/aW5kaWFuaGVhbHRo/eXJlY2lwZXMuY29t/L3dwLWNvbnRlbnQv/dXBsb2Fkcy8yMDIy/LzA2L3BhbmVlci10/aWtrYS1yZWNpcGUu/anBn"
+    "id": 1,
+    "cat": "Starters",
+    "name": "Veg Manchurian (Half)",
+    "price": 140,
+    "veg": 1,
+    "img": "https://www.google.com/search?tbm=isch&q=Veg+Manchurian"
   },
   {
-   "id": 2,
-   "cat": "Starters",
-   "name": "Chicken Tikka",
-   "price": 220,
-   "veg": 0,
-   "img": "https://imgs.search.brave.com/GEk7Ttp5a19uNmKkb6R1I7P2MGhToPULPnng8-zYaBI/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9waXBp/bmdwb3RjdXJyeS5j/b20vd3AtY29udGVu/dC91cGxvYWRzLzIw/MjEvMDQvY2hpY2tl/bi10aWtrYS1rZWJh/Yi1QaXBpbmctUG90/LUN1cnJ5LTMuanBn"
+    "id": 2,
+    "cat": "Starters",
+    "name": "Veg Manchurian (Full)",
+    "price": 240,
+    "veg": 1,
+    "img": "https://www.google.com/search?tbm=isch&q=Veg+Manchurian"
   },
   {
-   "id": 3,
-   "cat": "Roti",
-   "name": "Tandoori Roti",
-   "price": 15,
-   "veg": 1,
-   "img": ""
+    "id": 3,
+    "cat": "Starters",
+    "name": "Crispy Corn (Half)",
+    "price": 150,
+    "veg": 1,
+    "img": "https://www.google.com/search?tbm=isch&q=Crispy+Corn+Indian+food"
   },
   {
-   "id": 4,
-   "cat": "Roti",
-   "name": "Butter Naan",
-   "price": 40,
-   "veg": 1,
-   "img": ""
+    "id": 4,
+    "cat": "Starters",
+    "name": "Crispy Corn (Full)",
+    "price": 260,
+    "veg": 1,
+    "img": "https://www.google.com/search?tbm=isch&q=Crispy+Corn+Indian+food"
   },
   {
-   "id": 5,
-   "cat": "Main Course",
-   "name": "Dal Tadka",
-   "price": 140,
-   "veg": 1,
-   "img": ""
+    "id": 5,
+    "cat": "Starters",
+    "name": "Chicken Tikka (Half)",
+    "price": 220,
+    "veg": 0,
+    "img": "https://www.google.com/search?tbm=isch&q=Chicken+Tikka"
   },
   {
-   "id": 6,
-   "cat": "Main Course",
-   "name": "Butter Chicken",
-   "price": 260,
-   "veg": 0,
-   "img": ""
+    "id": 6,
+    "cat": "Starters",
+    "name": "Chicken Tikka (Full)",
+    "price": 380,
+    "veg": 0,
+    "img": "https://www.google.com/search?tbm=isch&q=Chicken+Tikka"
   },
   {
-   "id": 7,
-   "cat": "Drinks",
-   "name": "Sweet Lassi",
-   "price": 60,
-   "veg": 1,
-   "img": ""
+    "id": 7,
+    "cat": "Main Course",
+    "name": "Dal Makhani (Half)",
+    "price": 160,
+    "veg": 1,
+    "img": "https://www.google.com/search?tbm=isch&q=Dal+Makhani"
   },
   {
-   "id": 8,
-   "cat": "Drinks",
-   "name": "Cold Drink",
-   "price": 40,
-   "veg": 1,
-   "img": ""
+    "id": 8,
+    "cat": "Main Course",
+    "name": "Dal Makhani (Full)",
+    "price": 280,
+    "veg": 1,
+    "img": "https://www.google.com/search?tbm=isch&q=Dal+Makhani"
   },
   {
-   "id": 9,
-   "cat": "Drink",
-   "name": "Chai",
-   "price": 50,
-   "veg": 1,
-   "img": "https://imgs.search.brave.com/IV4rXlIKijpPywHB3poaLQ_2MDZDNbDaYiOwR0Py3vc/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9zdGF0/aWMudmVjdGVlenku/Y29tL3N5c3RlbS9y/ZXNvdXJjZXMvdGh1/bWJuYWlscy8wNjgv/NDk0LzY2NC9zbWFs/bC9zdGVhbWluZy1t/YXNhbGEtY2hhaS10/ZWEtaW4tY2VyYW1p/Yy1jdXAtd2l0aC1z/cGljZXMtb24td29v/ZGVuLXRhYmxlLXBo/b3RvLmpwZw"
+    "id": 9,
+    "cat": "Main Course",
+    "name": "Paneer Butter Masala (Half)",
+    "price": 180,
+    "veg": 1,
+    "img": "https://www.google.com/search?tbm=isch&q=Paneer+Butter+Masala"
   },
   {
-   "id": 10,
-   "cat": "Sweets",
-   "name": "Toffee",
-   "price": 1,
-   "veg": 1,
-   "img": "https://imgs.search.brave.com/fP0herXDBdqzykLcGI7Aj33OThaD0ANDKQpfy5AUHck/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly90NC5m/dGNkbi5uZXQvanBn/LzExLzkxLzQ0LzMx/LzM2MF9GXzExOTE0/NDMxOTNfWHZEZnpS/eXVHdmhOcDQ0VEhz/OExtSGUwdDh0WUVn/OE8uanBn"
+    "id": 10,
+    "cat": "Main Course",
+    "name": "Paneer Butter Masala (Full)",
+    "price": 320,
+    "veg": 1,
+    "img": "https://www.google.com/search?tbm=isch&q=Paneer+Butter+Masala"
+  },
+  {
+    "id": 11,
+    "cat": "Main Course",
+    "name": "Butter Chicken (Half)",
+    "price": 220,
+    "veg": 0,
+    "img": "https://www.google.com/search?tbm=isch&q=Butter+Chicken"
+  },
+  {
+    "id": 12,
+    "cat": "Main Course",
+    "name": "Butter Chicken (Full)",
+    "price": 390,
+    "veg": 0,
+    "img": "https://www.google.com/search?tbm=isch&q=Butter+Chicken"
+  },
+  {
+    "id": 13,
+    "cat": "Main Course",
+    "name": "Egg Curry (Half)",
+    "price": 160,
+    "veg": 0,
+    "img": "https://www.google.com/search?tbm=isch&q=Indian+Egg+Curry"
+  },
+  {
+    "id": 14,
+    "cat": "Main Course",
+    "name": "Egg Curry (Full)",
+    "price": 280,
+    "veg": 0,
+    "img": "https://www.google.com/search?tbm=isch&q=Indian+Egg+Curry"
+  },
+  {
+    "id": 15,
+    "cat": "Rice & Biryani",
+    "name": "Veg Biryani (Half)",
+    "price": 150,
+    "veg": 1,
+    "img": "https://www.google.com/search?tbm=isch&q=Veg+Biryani"
+  },
+  {
+    "id": 16,
+    "cat": "Rice & Biryani",
+    "name": "Veg Biryani (Full)",
+    "price": 270,
+    "veg": 1,
+    "img": "https://www.google.com/search?tbm=isch&q=Veg+Biryani"
+  },
+  {
+    "id": 17,
+    "cat": "Rice & Biryani",
+    "name": "Chicken Biryani (Half)",
+    "price": 190,
+    "veg": 0,
+    "img": "https://www.google.com/search?tbm=isch&q=Chicken+Biryani"
+  },
+  {
+    "id": 18,
+    "cat": "Rice & Biryani",
+    "name": "Chicken Biryani (Full)",
+    "price": 340,
+    "veg": 0,
+    "img": "https://www.google.com/search?tbm=isch&q=Chicken+Biryani"
+  },
+  {
+    "id": 19,
+    "cat": "Bread & Sides",
+    "name": "Butter Naan",
+    "price": 60,
+    "veg": 1,
+    "img": "https://www.google.com/search?tbm=isch&q=Butter+Naan"
+  },
+  {
+    "id": 20,
+    "cat": "Bread & Sides",
+    "name": "Tandoori Roti",
+    "price": 40,
+    "veg": 1,
+    "img": "https://www.google.com/search?tbm=isch&q=Tandoori+Roti"
+  },
+  {
+    "id": 21,
+    "cat": "Bread & Sides",
+    "name": "Raita",
+    "price": 90,
+    "veg": 1,
+    "img": "https://www.google.com/search?tbm=isch&q=Indian+Raita"
+  },
+  {
+    "id": 22,
+    "cat": "Dessert",
+    "name": "Gulab Jamun (2 pcs)",
+    "price": 100,
+    "veg": 1,
+    "img": "https://www.google.com/search?tbm=isch&q=Gulab+Jamun"
+  },
+  {
+    "id": 23,
+    "cat": "Drinks",
+    "name": "Mango Lassi",
+    "price": 120,
+    "veg": 1,
+    "img": "https://www.google.com/search?tbm=isch&q=Mango+Lassi"
   }
- ]
+]
+
 };
