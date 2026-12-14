@@ -1,11 +1,11 @@
 // ===== Restaurant backend (Google Apps Script) =====
 // Is file ko Google Sheet > Extensions > Apps Script me paste karein.
-const PIN = '87654321';        // <-- COUNTER PIN YAHAN BADLEIN (lamba rakhein)
+const PIN = '87654321';        // <-- setup.js me set kiya hua Counter PIN isi se match hona chahiye
 const TZ = 'Asia/Kolkata';
 
 const OH = ['id','no','date','ts','table','name','phone','items','itemsText','note','subtotal','discount','total','served','paid','claim'];
 const MH = ['id','cat','name','price','veg','img'];
-const PUBLIC = { menu: 1, order: 1, status: 1, claim: 1 };
+const PUBLIC = { menu: 1, order: 1, placeOrder: 1, status: 1, claim: 1, customerPaid: 1 };
 
 function sh(n, h) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -34,11 +34,24 @@ function toClient(o) {
     name: String(o.name || ''), phone: String(o.phone || ''),
     items: JSON.parse(o.items), note: String(o.note || ''),
     d: o.discount ? JSON.parse(o.discount) : null, total: +o.total,
-    served: +o.served ? 1 : 0, paid: o.paid ? String(o.paid) : 0, claim: o.claim ? String(o.claim) : ''
+    served: +o.served ? 1 : 0, paid: o.paid ? String(o.paid) : 0, claim: o.claim ? String(o.claim) : '',
+    customerPaid: o.claim ? String(o.claim) : ''
   };
 }
 
-function doGet() { return ContentService.createTextOutput('Restaurant API running'); }
+function doGet(e) {
+  const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+  try {
+    const r = Object.assign({}, e && e.parameter ? e.parameter : {});
+    r.action = r.action || '';
+    if (r.action === 'menu') return out(Object.assign({ ok: true }, handle(r)));
+    if (r.action === 'status') return out(Object.assign({ ok: true }, handle(r)));
+    if (r.action === 'auth') return out(Object.assign({ ok: true }, handle(r)));
+    return out({ ok: true, message: 'Restaurant API running' });
+  } catch (err) {
+    return out({ ok: false, error: String(err.message || err) });
+  }
+}
 
 function doPost(e) {
   const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
@@ -58,8 +71,13 @@ function doPost(e) {
 function handle(r) {
   switch (r.action) {
     case 'auth': return { sheet: SpreadsheetApp.getActiveSpreadsheet().getUrl() };
+    case 'login': return { sheet: SpreadsheetApp.getActiveSpreadsheet().getUrl() };
     case 'menu': return { menu: getMenu() };
-    case 'order': return placeOrder(r, !!r.manual && r.pin === PIN);
+    case 'order':
+    case 'placeOrder': {
+      const placed = placeOrder(r, !!r.manual && r.pin === PIN);
+      return { order: placed };
+    }
     case 'status': {
       const o = readRows(sh('Orders', OH), OH).find(x => x.id == r.id);
       if (!o) throw new Error('Order not found');
@@ -72,12 +90,49 @@ function handle(r) {
       if (!o.paid) { o.claim = 'UPI'; writeOrder(s, o); }
       return {};
     }
+    case 'customerPaid': {
+      const s = sh('Orders', OH), o = readRows(s, OH).find(x => x.id == r.id);
+      if (!o) throw new Error('Order not found');
+      o.claim = 'UPI';
+      writeOrder(s, o);
+      return {};
+    }
     case 'list': {
       let L = readRows(sh('Orders', OH), OH).map(toClient);
       if (r.date) L = L.filter(o => o.date == r.date);
       return { orders: L.sort((a, b) => b.ts - a.ts) };
     }
+    case 'orders': {
+      let L = readRows(sh('Orders', OH), OH).map(toClient);
+      if (r.date) L = L.filter(o => o.date == r.date);
+      return { orders: L.sort((a, b) => b.ts - a.ts) };
+    }
     case 'update': return update(r);
+    case 'saveMenu': {
+      const s = sh('Menu', MH);
+      const menu = Array.isArray(r.menu) ? r.menu : [];
+      s.clearContents();
+      s.appendRow(MH);
+      s.setFrozenRows(1);
+      menu.forEach(m => s.appendRow(MH.map(k => m[k] === undefined ? '' : m[k])));
+      return { saved: true };
+    }
+    case 'restore': {
+      const s = sh('Orders', OH);
+      const rows = Array.isArray(r.orders) ? r.orders : [];
+      let added = 0;
+      rows.forEach(order => {
+        if (!order.id) return;
+        const existing = readRows(s, OH).find(x => x.id == order.id);
+        if (!existing) {
+          s.appendRow(OH.map(k => k === 'items' ? JSON.stringify(order.items || []) : (order[k] === undefined ? '' : order[k])));
+          added++;
+        }
+      });
+      return { added };
+    }
+    case 'backupNow': return { name: 'Restaurant backup created', url: backup().url };
+    case 'allOrders': return { orders: readRows(sh('Orders', OH), OH).map(toClient) };
     case 'del': {
       const s = sh('Orders', OH), o = readRows(s, OH).find(x => x.id == r.id);
       if (o) s.deleteRow(o._row);
@@ -141,13 +196,17 @@ function placeOrder(r, manual) {
     served: 0, paid: '', claim: ''
   };
   s.appendRow(OH.map(k => o[k]));
-  return { id: o.id, no, total: subtotal };
+  return { id: o.id, no, table, name, phone, note: o.note, items, total: subtotal };
 }
 
 function update(r) {
   const s = sh('Orders', OH), o = readRows(s, OH).find(x => x.id == r.id);
   if (!o) throw new Error('Order not found');
   const p = r.patch || {};
+  if (p.deleted) {
+    s.deleteRow(o._row);
+    return {};
+  }
   if ('served' in p) o.served = p.served ? 1 : 0;
   if ('paid' in p) { o.paid = p.paid ? String(p.paid).slice(0, 10) : ''; o.claim = ''; }
   if ('d' in p) o.discount = p.d && +p.d.v > 0 ? JSON.stringify({ t: p.d.t === '%' ? '%' : '₹', v: +p.d.v }) : '';

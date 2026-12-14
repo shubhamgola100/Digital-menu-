@@ -6,8 +6,22 @@ const emo=c=>/roti|bread|naan/i.test(c)?'🫓':/drink|juice|tea|coffee|lassi/i.t
 const toast=t=>{const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2500)};
 
 /* Google Sheet backend (Apps Script). text/plain avoids CORS preflight. */
-const api=async(action,data={})=>{const r=await fetch(C.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...data})});return r.json()};
-const apiGet=async q=>(await fetch(C.api+'?'+new URLSearchParams(q))).json();
+const validApi=()=>/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(?:\?.*)?$/.test(C.api||'');
+const api=async(action,data={})=>{
+ if(!validApi())throw new Error('Invalid API link');
+ let r;
+ try{r=await fetch(C.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...data})})}
+ catch(e){throw new Error('Server unreachable')}
+ if(!r.ok)throw new Error('Server returned HTTP '+r.status);
+ const text=await r.text();
+ try{return JSON.parse(text)}catch(e){throw new Error('Invalid server response')}
+};
+const apiGet=async q=>{
+ if(!validApi())throw new Error('Invalid API link');
+ const r=await fetch(C.api+'?'+new URLSearchParams(q));
+ if(!r.ok)throw new Error('Server returned HTTP '+r.status);
+ return r.json();
+};
 
 /* Menu: Google Sheet menu (edited from counter) overrides the default menu in config.js */
 try{const c=JSON.parse(localStorage.getItem('menu-cache')||'[]');if(C.api&&Array.isArray(c)&&c.length)C.menu=c}catch(e){}

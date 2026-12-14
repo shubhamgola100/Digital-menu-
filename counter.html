@@ -21,8 +21,8 @@ function logout(){sessionStorage.removeItem('cpin');PIN='';clearInterval(timer);
 async function start(){
 if(PIN&&C.api){try{const r=await call('login');SHEET=r.sheet;$('gate').classList.add('hide');$('app').classList.remove('hide');await loadMenu();load();clearInterval(timer);timer=setInterval(load,8000);return}catch(e){}}
 $('gate').classList.remove('hide');$('app').classList.add('hide')}
-$('yes').onclick=async()=>{if(!C.api)return alert('Google Sheet link is missing. Add it in setup.html and upload config.js again.');
-const p=$('pin').value.trim();try{const r=await api('login',{pin:p});if(!r.ok)return alert('Wrong PIN');PIN=p;sessionStorage.cpin=p;start()}catch(e){alert('Cannot reach server. Check internet.')}};
+$('yes').onclick=async()=>{if(!C.api)return alert('Google Sheet API is missing. Open setup.html, paste the Apps Script /exec URL, then download and upload config.js again.');
+const p=$('pin').value.trim();try{const r=await api('login',{pin:p});if(!r.ok)return alert('Wrong PIN');PIN=p;sessionStorage.cpin=p;start()}catch(e){alert('Cannot read server. '+(e.message=='Invalid API link'?'The API must be an Apps Script Web App URL ending with /exec, not a Google Sheets edit link.':e.message=='Server unreachable'?'Check internet and the Apps Script deployment.':'Check the API link and deployment.'))}};
 $('counterLogout').onclick=logout;
 
 async function load(){try{const r=await call('orders',{date:$('day').value});O=r.orders;
