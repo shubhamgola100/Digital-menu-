@@ -7,8 +7,14 @@
 <div class=row><button class="btn g" id=manual>+ Manual bill</button><button class="btn s" id=addMenu>+ Add menu item</button><button class="btn s" id=editMenu>Edit menu item</button><button class="btn s r" id=deleteMenu>Delete menu item</button></div>
 <div class=row><input id=paste placeholder="Link not opening? Paste WhatsApp message here" class=grow><button class="btn s" id=imp>Add</button></div>
 <div id=ls></div>
-<div class=card><b>Backup &amp; history</b><p class=mu>All orders are saved on this phone. Download a backup often.</p><label><input id=autoSave type=checkbox style="width:auto;margin:0 6px 0 0"> Auto-save bills</label><p class=mu id=autoSaveStatus>Auto-save status</p><div class=row><button class="btn s l" id=bk>Backup (JSON)</button><button class="btn s l" id=csv>Excel (CSV)</button><label class="btn s l" style="margin:0">Restore<input type=file id=rs hidden accept=.json></label></div></div></div>
-<div><a class="btn l" href=tables.html style="text-decoration:none;text-align:center">Table QR</a></div>
+<div class=card><b>Backup &amp; history</b><p class=mu>All orders are saved on this phone. Download a backup often.</p><label>
+  <input id=autoSave type=checkbox style="width:auto;margin:0 6px 0 0"> Auto-save bills</label>
+  <p class=mu id=autoSaveStatus>Auto-save status</p><div class=row><button class="btn s l" id=bk>Backup (JSON)</button>
+    <button class="btn s l" id=csv>Excel (CSV)</button>
+    <label class="btn s l" style="margin:0">Restore<input type=file id=rs hidden accept=.json></label>
+  <a class="btn l" href=tables.html style="text-decoration:none;text-align:center">Table QR</div>
+</div></div>
+
   <script src=common.js></script><script>
 $('nm').textContent=C.name;const K='orders',AK='counter-auto-save',AS='counter-last-autosave';let O=JSON.parse(localStorage[K]||localStorage['counter-auto-save-backup']||'[]');
 const autoSaveEnabled=()=>localStorage.getItem(AK)!=='0';
