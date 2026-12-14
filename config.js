@@ -1,11 +1,10 @@
 window.RESTAURANT_CONFIG={
  "name": "My Restaurant",
+ "api": "",
  "whatsapp": "919990418372",
  "upi": "9990418372@axl",
  "tables": 5,
- "pin": "12345678",
  "setupPin": "12345678",
- "googleSheetWebhook": "",
  "bg": "https://imgs.search.brave.com/Wjkx50uTNN1eVXdwKhz2Li49o7SV4uoB8hB5BKF6Xx0/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly90My5m/dGNkbi5uZXQvanBn/LzA3LzA5Lzk5LzIy/LzM2MF9GXzcwOTk5/MjIxOV9EdVF5MEM4/a2Q4c3RyaVg4VWhP/R3E3RUtubm92WE9i/QS5qcGc",
  "menu": [
   {

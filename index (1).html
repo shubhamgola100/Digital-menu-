@@ -1,0 +1,68 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=stylesheet href=style.css><script src=config.js></script><script src=https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js></script></head><body>
+<header class=hero><h1 id=nm></h1><p id=tb></p></header>
+<div id=mv><nav class=tabs id=tabs></nav><div class=wrap id=list><p class="mu c">Loading menu…</p></div></div>
+<div id=ov class="wrap hide"><h2 id=oh></h2><div id=ol></div>
+<label>Your name</label><input id=cn placeholder="Full name" autocomplete=name>
+<label>Mobile number</label><input id=cp type=tel inputmode=numeric placeholder="10 digit mobile number" autocomplete=tel>
+<label>Anything to say? (optional)</label><textarea id=note rows=2 placeholder="Less spicy, no onion..."></textarea>
+<div class=row><button class="btn g grow" id=send>Place order</button><button class="btn l" id=back>← Add more</button></div></div>
+<div id=pv class="wrap hide c"><h2>✅ Order placed!</h2><p class=mu id=on></p><p class=mu>Pay now by UPI, or pay at the counter.</p><h1 id=pa style="color:#e8590c"></h1>
+<div id=qr style="display:inline-block;background:#fff;padding:12px;border-radius:12px"></div>
+<p><a class=btn id=upi style="display:inline-block;text-decoration:none">Open UPI app</a></p>
+<p><button class="btn g" id=paid>✅ I have paid online</button></p>
+<p><b id=ps></b></p>
+<p class=mu>Final bill may change if the counter gives a discount.</p><button class="btn l" id=more>Order more</button></div>
+<div class="bar hide" id=bar><span id=sum></span><button class=btn id=view>View order</button></div>
+<script src=common.js></script><script>
+$('nm').textContent=C.name;
+let table=+new URLSearchParams(location.search).get('table')||0;
+const tb=$('tb');
+if(!table||table>C.tables){tb.innerHTML='<select id=ts style="max-width:200px"><option value="">Choose your table</option>'+Array.from({length:C.tables},(_,i)=>`<option>${i+1}</option>`).join('')+'</select>';$('ts').onchange=e=>{table=+e.target.value;tb.textContent='Table '+table}}else tb.textContent='Table '+table;
+let menu=[],cart={},cats=[],cat='',orderId=null,pollT=null;
+try{const s=JSON.parse(localStorage.getItem('cust')||'{}');$('cn').value=s.n||'';$('cp').value=s.p||''}catch(e){}
+const tot=()=>menu.reduce((s,m)=>s+(cart[m.id]||0)*m.price,0),cnt=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+function draw(){
+ $('tabs').innerHTML=cats.map((c,i)=>`<button class="${c==cat?'on':''}" onclick="cat=cats[${i}];draw()">${esc(c)}</button>`).join('');
+ if(menu.length)$('list').innerHTML=menu.filter(m=>m.cat==cat).map(m=>{const q=cart[m.id]||0;return`<div class=item><div class=img style="${m.img?`background-image:url('${esc(m.img)}')`:''}">${m.img?'':emo(m.cat)}</div><div class=grow><span class="veg ${m.veg?'':'n'}"></span><b>${esc(m.name)}</b><div class=pr>${money(m.price)}</div></div>${q?`<div class=qty><button onclick="ch(${m.id},-1)">−</button>${q}<button onclick="ch(${m.id},1)">+</button></div>`:`<button class=add onclick="ch(${m.id},1)">ADD</button>`}</div>`}).join('');
+ $('bar').classList.toggle('hide',!cnt()||$('mv').classList.contains('hide'));$('sum').textContent=cnt()+' items · '+money(tot())}
+function ch(id,d){cart[id]=Math.max(0,(cart[id]||0)+d);draw()}
+async function loadMenu(first){
+ try{const j=await api('menu');if(j.menu.length)menu=j.menu;else if(first)menu=C.menu}catch(e){if(first)menu=C.menu}
+ const ids=new Set(menu.map(m=>m.id));Object.keys(cart).forEach(k=>{if(!ids.has(+k))delete cart[k]});
+ cats=[...new Set(menu.map(m=>m.cat))];if(!cats.includes(cat))cat=cats[0];draw()}
+const show=v=>{['mv','ov','pv'].forEach(x=>$(x).classList.toggle('hide',x!=v));draw()};
+$('view').onclick=()=>{if(!table)return alert('Please choose your table first');$('oh').textContent='Your order · Table '+table;
+ $('ol').innerHTML=menu.filter(m=>cart[m.id]).map(m=>`<div class=card style="display:flex;justify-content:space-between"><span>${cart[m.id]} × ${esc(m.name)}</span><b>${money(cart[m.id]*m.price)}</b></div>`).join('')+`<h3 style="text-align:right">Total ${money(tot())}</h3>`;show('ov')};
+$('back').onclick=()=>show('mv');
+function setStatus(j){
+ const t=[];
+ if(j.paid)t.push('✅ Payment received — confirmed by counter');
+ else if(j.claim)t.push('💳 Online payment noted. Counter will confirm shortly.');
+ if(j.served)t.push('🍽️ Your order has been served');
+ $('ps').innerHTML=t.map(esc).join('<br>');
+ if(j.paid||j.claim)$('paid').classList.add('hide');
+ if(j.paid)$('qr').parentElement.querySelectorAll('#upi').forEach(x=>x.classList.add('hide'))}
+async function poll(){if(!orderId)return;try{setStatus(await api('status',{id:orderId}))}catch(e){}}
+$('send').onclick=async()=>{
+ const name=$('cn').value.trim(),phone=$('cp').value.replace(/\D/g,'').slice(-10);
+ if(name.length<2)return alert('Please enter your name');
+ if(phone.length!=10)return alert('Please enter a valid 10 digit mobile number');
+ const items=menu.filter(m=>cart[m.id]).map(m=>({id:m.id,n:m.name,p:m.price,q:cart[m.id]}));
+ if(!items.length)return;
+ const b=$('send');b.disabled=true;b.textContent='Sending…';
+ try{
+  const j=await api('order',{table,name,phone,note:$('note').value.trim(),items});
+  localStorage.setItem('cust',JSON.stringify({n:name,p:phone}));
+  orderId=j.id;
+  const u=`upi://pay?pa=${encodeURIComponent(C.upi)}&pn=${encodeURIComponent(C.name)}&am=${j.total}&cu=INR&tn=${encodeURIComponent('Order '+j.no+' Table '+table)}`;
+  $('on').textContent='Order #'+j.no+' · '+name;$('pa').textContent=money(j.total);$('upi').href=u;$('upi').classList.remove('hide');
+  $('paid').classList.remove('hide');$('ps').textContent='';$('qr').innerHTML='';try{new QRCode($('qr'),{text:u,width:200,height:200})}catch(e){}
+  show('pv');clearInterval(pollT);pollT=setInterval(poll,5000)
+ }catch(e){alert('Order not sent: '+e.message)}
+ b.disabled=false;b.textContent='Place order'};
+$('paid').onclick=async()=>{
+ if(!confirm('Did you complete the payment?'))return;
+ try{await api('claim',{id:orderId});poll()}catch(e){alert(e.message)}};
+$('more').onclick=()=>{clearInterval(pollT);orderId=null;cart={};$('note').value='';show('mv');loadMenu()};
+loadMenu(true);setInterval(()=>{if(!$('mv').classList.contains('hide'))loadMenu()},60000);
+</script></body></html>

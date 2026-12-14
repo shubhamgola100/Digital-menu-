@@ -14,7 +14,7 @@
     <button type=button class="eye" data-eye-for=setupUnlock aria-label="Show setup password" title="Show password">
         👁</button></div>
         <button class="btn g" id=setupYes>Unlock setup</button></div></div>
-<div id=setupApp class=wrap><div class=row style="justify-content:flex-end"><button type=button class="btn r" id=setupLogout>Logout</button></div><div class=card>
+<div id=setupApp class=wrap><div class=row style="justify-content:flex-end"><button type=button class="btn l" id=newSetup>New setup</button><button type=button class="btn r" id=setupLogout>Logout</button></div><div class=card>
     <label>Restaurant name</label>
     <input id=name>
     <label>WhatsApp number (with country code, no +)</label>
@@ -23,11 +23,9 @@
     <input id=upi placeholder=name@upi>
     <label>Number of tables</label>
     <input id=tables type=number min=1>
-    <label>Counter PIN</label>
-    <div class=pw>
-        <input id=pin type=password>
-        <button type=button class="eye" data-eye-for=pin aria-label="Show Counter PIN" title="Show PIN">👁</button>
-    </div>
+    <label>Google Sheet API link (Apps Script web app URL, ends with /exec)</label>
+    <input id=api placeholder="https://script.google.com/macros/s/.../exec">
+    <p class=mu>Counter PIN is set inside <b>Code.gs</b> (COUNTER_PIN) on Google, so it is never visible in config.js.</p>
     <label>Setup password</label>
     <div class=pw>
         <input id=setupPin type=password>
@@ -35,11 +33,9 @@
     </div>
     <label>Background image link (optional)</label>
     <input id=bg>
-    <label>Google Apps Script backup / Google Sheets webhook URL (optional)</label>
-    <input id=googleSheetWebhook placeholder="https://script.google.com/macros/s/.../exec">
 </div>
 <div class=card>
-    <label>Menu — one item per line: Category | Item | Price | veg or non-veg | image link (optional)</label><textarea id=menu rows=12></textarea>
+    <label>Default menu (the counter can edit the live menu later) — one item per line: Category | Item | Price | veg or non-veg | image link (optional)</label><textarea id=menu rows=12></textarea>
 <details
 ><summary><b>🤖 AI prompt: turn a menu photo into text</b></summary><textarea id=ai rows=6 readonly>Look at this menu photo. Write every item on its own line in this exact format:
 Category | Item name | Price | veg or non-veg
@@ -51,9 +47,10 @@ document.querySelectorAll('[data-eye-for]').forEach(b=>b.onclick=()=>{const i=$(
 function setupStart(){const ok=!setupPassword||sessionStorage.setupUnlocked=='1';$('setupGate').classList.toggle('hide',ok);$('setupApp').classList.toggle('hide',!ok)}
 $('setupYes').onclick=()=>{if($('setupUnlock').value!=setupPassword)return alert('Wrong setup password');sessionStorage.setupUnlocked='1';setupStart()};
 $('setupLogout').onclick=()=>{sessionStorage.removeItem('setupUnlocked');$('setupUnlock').value='';setupStart()};
+$('newSetup').onclick=()=>{if(!confirm('Start a new setup? The current form values will be cleared.'))return;$('name').value='';$('wa').value='';$('upi').value='';$('tables').value='';$('api').value='';$('setupPin').value='';$('bg').value='';$('menu').value='';$('name').focus();toast('New setup started')};
 setupStart();
-$('name').value=C.name;$('wa').value=C.whatsapp;$('upi').value=C.upi;$('tables').value=C.tables;$('pin').value=C.pin||'';$('setupPin').value=C.setupPin||'';$('bg').value=C.bg||'';$('googleSheetWebhook').value=C.googleSheetWebhook||C.googleSheetsWebhook||'';
+$('name').value=C.name;$('wa').value=C.whatsapp;$('upi').value=C.upi;$('tables').value=C.tables;$('api').value=C.api||'';$('setupPin').value=C.setupPin||'';$('bg').value=C.bg||'';
 $('menu').value=C.menu.map(m=>[m.cat,m.name,m.price,m.veg?'veg':'non-veg',m.img].join(' | ')).join('\n');
 $('dl').onclick=()=>{const menu=$('menu').value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p[1]&&+p[2]>0).map((p,i)=>({id:i+1,cat:p[0]||'Menu',name:p[1],price:+p[2],veg:/^non/i.test(p[3]||'')?0:1,img:p[4]||''}));
-const cfg={name:$('name').value||'My Restaurant',whatsapp:$('wa').value.replace(/\D/g,''),upi:$('upi').value.trim(),tables:+$('tables').value||1,pin:$('pin').value.trim(),setupPin:$('setupPin').value.trim(),bg:$('bg').value.trim(),googleSheetWebhook:$('googleSheetWebhook').value.trim(),menu};
+const cfg={name:$('name').value||'My Restaurant',whatsapp:$('wa').value.replace(/\D/g,''),upi:$('upi').value.trim(),tables:+$('tables').value||1,api:$('api').value.trim(),setupPin:$('setupPin').value.trim(),bg:$('bg').value.trim(),menu};
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['window.RESTAURANT_CONFIG='+JSON.stringify(cfg,null,1)+';'],{type:'text/javascript'}));a.download='config.js';a.click()};</script></body></html>
