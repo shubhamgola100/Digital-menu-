@@ -1,6 +1,6 @@
 // ===== Restaurant backend (Google Apps Script) =====
 // Is file ko Google Sheet > Extensions > Apps Script me paste karein.
-const PIN = '12345678';        // <-- COUNTER PIN YAHAN BADLEIN (lamba rakhein)
+const PIN = '87654321';        // <-- COUNTER PIN YAHAN BADLEIN (lamba rakhein)
 const TZ = 'Asia/Kolkata';
 
 const OH = ['id','no','date','ts','table','name','phone','items','itemsText','note','subtotal','discount','total','served','paid','claim'];
