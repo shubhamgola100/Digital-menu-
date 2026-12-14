@@ -1,40 +1,57 @@
-<!doctype html><html lang="hi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#3b2314">
-<title>Counter</title><link rel="stylesheet" href="s.css"></head><body>
-<div class="top" style="background:var(--b)"><h1 id="nm"></h1><span class="chip" id="dt"></span></div>
-<div class="wrap">
- <div class="card" id="setup" hidden><b>Pehli baar?</b> Is phone ko counter banao.
-  <p><small>Tip: Chrome menu → "Add to Home screen" — counter ek app jaisa khulega. WhatsApp ke order message mein "Counter mein jodo" link dabao, order yahan aa jayega.</small></p>
-  <button class="btn" id="ok">Haan, ye mera counter phone hai</button></div>
- <div class="stats"><div><b id="s1"></b>Orders</div><div><b id="s2"></b>Kamai (paid)</div><div><b id="s3"></b>Baaki</div></div>
- <h2 class="cat">Kitchen ki parchi</h2><div id="live"></div>
- <h2 class="cat">Ho gaye</h2><div id="old"></div>
- <h2 class="cat">Sabse zyada bika</h2><div class="card" id="top"></div>
- <button class="btn ghost" id="reset">Din khatam · hisaab saaf karo</button>
- <p><small><a href="tables.html">Table QR</a> · <a href="setup.html">Setup</a></small></p>
-</div>
-<script src="config.js"></script><script src="common.js"></script>
-<script>
-$("#nm").textContent=D.name+" · Counter";
-const day=ts=>new Date(ts).toDateString();
-let O=JSON.parse(localStorage.dhabaOrders||"[]");const save=()=>localStorage.dhabaOrders=JSON.stringify(O);
-const h=location.hash.match(/o=([\w-]+)/);
-if(h){try{const o=dec(h[1]);if(!O.some(x=>x.i==o.i)){O.push(o);save()}}catch(e){alert("Order link kharab hai")}history.replaceState(null,"",location.pathname)}
-if(!localStorage.dhabaCounter)$("#setup").hidden=false;
-$("#ok").onclick=()=>{localStorage.dhabaCounter=1;$("#setup").hidden=true};
-const sum=o=>o.l.reduce((a,l)=>a+l[1]*l[2],0),tm=ts=>new Date(ts).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
-const card=o=>`<div class="card parchi ${o.done?"done":""}"><div class="row" style="border:0"><h2>Table ${esc(o.t)}</h2><small>${tm(o.ts)} · #${o.i}</small></div>
-${o.l.map(l=>`<div class="row"><b>${l[1]} × ${esc(l[0])}</b><span>₹${l[1]*l[2]}</span></div>`).join("")}
-${o.n?`<p>📝 ${esc(o.n)}</p>`:""}<div class="row tot"><span>₹${sum(o)}</span><span class="tag ${o.paid?"ok":"bad"}">${o.paid?"Paid":"Baaki"}</span></div>
-<div class="sm"><button data-a="done" data-i="${o.i}">${o.done?"Wapas":"Served ✓"}</button><button data-a="paid" data-i="${o.i}">${o.paid?"Unpaid":"Paid ₹"}</button><button data-a="del" data-i="${o.i}">✕</button></div></div>`;
-function draw(){const T=O.filter(o=>day(o.ts)==day(Date.now())).sort((a,b)=>b.ts-a.ts);$("#dt").textContent=new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short"});
-$("#s1").textContent=T.length;$("#s2").textContent="₹"+T.filter(o=>o.paid).reduce((a,o)=>a+sum(o),0);$("#s3").textContent="₹"+T.filter(o=>!o.paid).reduce((a,o)=>a+sum(o),0);
-$("#live").innerHTML=T.filter(o=>!o.done).map(card).join("")||"<small>Koi naya order nahi</small>";
-$("#old").innerHTML=T.filter(o=>o.done).map(card).join("")||"<small>—</small>";
-const m={};T.forEach(o=>o.l.forEach(l=>m[l[0]]=(m[l[0]]||0)+l[1]));
-$("#top").innerHTML=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,5).map((e,i)=>`<div class="row"><span>${["🥇","🥈","🥉","4.","5."][i]} ${esc(e[0])}</span><b>${e[1]}</b></div>`).join("")||"<small>Abhi kuch nahi</small>"}
-document.body.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const o=O.find(x=>x.i==b.dataset.i);
-if(b.dataset.a=="del"){if(!confirm("Ye order hata dein?"))return;O=O.filter(x=>x!=o)}else o[b.dataset.a]=!o[b.dataset.a];save();draw()};
-$("#reset").onclick=()=>{if(confirm("Aaj ke saare orders hata dein?")){O=O.filter(o=>day(o.ts)!=day(Date.now()));save();draw()}};
-draw();setInterval(()=>{O=JSON.parse(localStorage.dhabaOrders||"[]");draw()},15000);
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=stylesheet href=style.css><script src=config.js></script></head><body>
+<header class=hero><h1>Counter</h1><p id=nm></p></header>
+<div id=gate class="wrap c hide"><div class=card><h2>Counter password required</h2><p class=mu>Enter the Counter PIN from setup.</p><div class=pw><input id=pin type=password placeholder="Counter PIN"><button type=button class="eye" data-eye-for=pin aria-label="Show Counter PIN" title="Show PIN">👁</button></div><button class="btn g" id=yes>Unlock counter</button></div></div>
+<div id=app class="wrap hide">
+<div class=row style="justify-content:flex-end"><button type=button class="btn r" id=counterLogout>Logout</button></div>
+<input type=date id=day><div class=stats id=st></div>
+<div class=row><button class="btn g" id=manual>+ Manual bill</button><button class="btn s" id=addMenu>+ Add menu item</button><button class="btn s" id=editMenu>Edit menu item</button><button class="btn s r" id=deleteMenu>Delete menu item</button></div>
+<div class=row><input id=paste placeholder="Link not opening? Paste WhatsApp message here" class=grow><button class="btn s" id=imp>Add</button></div>
+<div id=ls></div>
+<div class=card><b>Backup &amp; history</b><p class=mu>All orders are saved on this phone. Download a backup often.</p><div class=row><button class="btn s l" id=bk>Backup (JSON)</button><button class="btn s l" id=csv>Excel (CSV)</button><label class="btn s l" style="margin:0">Restore<input type=file id=rs hidden accept=.json></label></div></div></div>
+<script src=common.js></script><script>
+$('nm').textContent=C.name;const K='orders';let O=JSON.parse(localStorage[K]||'[]');const sv=()=>{localStorage[K]=JSON.stringify(O);syncGoogleBackup()};
+const syncGoogleBackup=()=>{const url=(C.googleSheetWebhook||C.googleSheetsWebhook||'').trim();if(!url)return;fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'restaurant-backup',restaurant:C.name,orders:O,exportedAt:new Date().toISOString()})}).catch(()=>{})};
+document.querySelectorAll('[data-eye-for]').forEach(b=>b.onclick=()=>{const i=$(b.dataset.eyeFor);const show=i.type=='password';i.type=show?'text':'password';b.textContent=show?'🙈':'👁';b.setAttribute('aria-label',(show?'Hide':'Show')+' PIN');b.title=show?'Hide PIN':'Show PIN'});
+const ymd=t=>new Date(t).toLocaleDateString('en-CA'),sub=o=>o.items.reduce((s,i)=>s+i.p*i.q,0),dsc=o=>o.d?Math.min(sub(o),o.d.t=='%'?Math.round(sub(o)*o.d.v/100):o.d.v):0,tot=o=>sub(o)-dsc(o);
+$('day').value=ymd(Date.now());$('day').onchange=draw;
+function start(){const ok=sessionStorage.counterUnlocked=='1';$('gate').classList.toggle('hide',ok);$('app').classList.toggle('hide',!ok);if(ok){draw();fromHash()}}
+$('yes').onclick=()=>{if(!C.pin)return alert('First set a Counter PIN in setup.html');if($('pin').value!=C.pin)return alert('Wrong PIN');sessionStorage.counterUnlocked='1';start()};
+$('counterLogout').onclick=()=>{sessionStorage.removeItem('counterUnlocked');$('pin').value='';start()};
+function openManual(){const m=document.createElement('div');m.className='modal';m.onclick=e=>{if(e.target==m)m.remove()};m.innerHTML=`<div><h3>MANUAL BILL</h3><label>Table number</label><input id=mt type=number min=1 value=1><label>Items</label><div id=mi></div><div class=row><select id=ms>${C.menu.map(x=>`<option value="${x.id}">${esc(x.name)} · ${money(x.price)}</option>`).join('')}</select><input id=mq type=number min=1 value=1 style="max-width:90px"><button type=button class="btn s" id=ma>Add item</button></div><label>Note (optional)</label><input id=mn><hr><b id=mto>Total ₹0</b><div class=row><button class="btn g" id=mcreate>Create bill</button><button class="btn l" onclick="this.closest('.modal').remove()">Close</button></div></div>`;document.body.append(m);const mi=[];const refresh=()=>{$('mi').innerHTML=mi.map((x,i)=>`<div class=row><span class=grow>${x.q} × ${esc(x.name)}</span><b>${money(x.p*x.q)}</b><button type=button class="btn s r" data-mi=${i}>Remove</button></div>`).join('')||'<p class=mu>No items added</p>';$('mto').textContent='Total '+money(mi.reduce((s,x)=>s+x.p*x.q,0));mi.forEach((x,i)=>{const b=m.querySelector('[data-mi="'+i+'"]');if(b)b.onclick=()=>{mi.splice(i,1);refresh()}})};$('ma').onclick=()=>{const item=C.menu.find(x=>x.id==+$('ms').value);const q=Math.max(1,+$('mq').value||1);if(item){mi.push({id:item.id,name:item.name,p:item.price,q});refresh()}};refresh();$('mcreate').onclick=()=>{const table=+$('mt').value;if(!table||!mi.length)return toast('Table and at least one item required');const p={u:'manual-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:table,s:Date.now(),i:mi.map(x=>[x.id,x.q]),n:$('mn').value.trim(),manual:1};add(p);m.remove()}}
+$('manual').onclick=openManual;
+function saveCounterMenu(items){const clean=items.map(({id,cat,name,price,veg,img})=>({id:+id,cat, name, price:+price, veg:+veg, img:img||''}));localStorage.setItem('counter-menu-v2',JSON.stringify(clean));C.menu=clean.map(m=>({...m,_counterLocal:true}));window.dispatchEvent(new CustomEvent('counter-menu-updated'));if(window.counterMenuChannel)window.counterMenuChannel.postMessage({type:'menu-updated',items:clean});return clean}
+function openMenuItem(){const m=document.createElement('div');m.className='modal';m.onclick=e=>{if(e.target==m)m.remove()};m.innerHTML=`<div><h3>ADD MENU ITEM</h3><label>Name</label><input id=miname><label>Category</label><input id=micat placeholder="Main Course"><label>Price</label><input id=miprice type=number min=1><label>Image URL (optional)</label><input id=miimg placeholder="https://..."><label>Type</label><select id=miveg><option value=1>Veg</option><option value=0>Non-veg</option></select><div class=row><button class="btn g" id=misave>Save item</button><button class="btn l" onclick="this.closest('.modal').remove()">Close</button></div></div>`;document.body.append(m);$('misave').onclick=()=>{const name=$('miname').value.trim(),cat=$('micat').value.trim()||'Menu',price=+$('miprice').value;if(!name||price<1)return toast('Name and valid price required');const id=Math.max(0,...C.menu.map(x=>+x.id||0))+1;const item={id,cat,name,price,veg:+$('miveg').value,img:$('miimg').value.trim()};saveCounterMenu([...C.menu.map(x=>({id:x.id,cat:x.cat,name:x.name,price:x.price,veg:x.veg,img:x.img||''})),item]);m.remove();toast('Menu item added');draw()}}
+$('addMenu').onclick=openMenuItem;
+function openEditMenu(){if(!C.menu.length)return toast('No menu items');const m=document.createElement('div');m.className='modal';m.onclick=e=>{if(e.target==m)m.remove()};m.innerHTML=`<div><h3>EDIT MENU ITEM</h3><label>Choose item</label><select id=meitem>${C.menu.map(x=>`<option value="${x.id}">${esc(x.name)} · ${money(x.price)}</option>`).join('')}</select><label>Name</label><input id=mename><label>Category</label><input id=mecat><label>Price</label><input id=meprice type=number min=1><label>Image URL</label><input id=meimg><label>Type</label><select id=meveg><option value=1>Veg</option><option value=0>Non-veg</option></select><div class=row><button class="btn g" id=mesave>Save changes</button><button class="btn l" onclick="this.closest('.modal').remove()">Close</button></div></div>`;document.body.append(m);const fill=()=>{const x=C.menu.find(y=>y.id==+$('meitem').value);if(!x)return;$('mename').value=x.name;$('mecat').value=x.cat;$('meprice').value=x.price;$('meimg').value=x.img||'';$('meveg').value=x.veg};fill();$('meitem').onchange=fill;$('mesave').onclick=()=>{const id=+$('meitem').value,name=$('mename').value.trim(),cat=$('mecat').value.trim()||'Menu',price=+$('meprice').value;if(!name||price<1)return toast('Name and valid price required');const items=C.menu.map(x=>x.id==id?{id,cat,name,price,veg:+$('meveg').value,img:$('meimg').value.trim()}:{id:x.id,cat:x.cat,name:x.name,price:x.price,veg:x.veg,img:x.img||''});saveCounterMenu(items);m.remove();toast('Menu item updated');draw()}}
+$('editMenu').onclick=openEditMenu;
+function openDeleteMenu(){if(!C.menu.length)return toast('No menu items');const m=document.createElement('div');m.className='modal';m.onclick=e=>{if(e.target==m)m.remove()};m.innerHTML=`<div><h3>DELETE MENU ITEM</h3>${C.menu.map(x=>`<div class=row><span class=grow><b>${esc(x.name)}</b><br><span class=mu>${esc(x.cat)} · ${money(x.price)}</span></span><button type=button class="btn s r" data-delete-menu="${x.id}">Delete</button></div>`).join('')}<div class=row><button class="btn l" onclick="this.closest('.modal').remove()">Close</button></div></div>`;document.body.append(m);m.querySelectorAll('[data-delete-menu]').forEach(b=>b.onclick=()=>{const id=+b.dataset.deleteMenu;if(!confirm('Delete this menu item?'))return;const next=C.menu.filter(x=>x.id!=id).map(x=>({id:x.id,cat:x.cat,name:x.name,price:x.price,veg:x.veg,img:x.img||''}));saveCounterMenu(next);m.remove();toast('Menu item deleted');draw()})}
+$('deleteMenu').onclick=openDeleteMenu;
+function add(p){const existing=O.find(o=>o.id==p.u);if(existing){if(p.paid||p.paymentStatus)existing.paid=p.paid||p.paymentStatus;if(p.customer)existing.customer=p.customer;sv();draw();return toast('Payment status updated')}
+const d=ymd(p.s),no=Math.max(0,...O.filter(o=>ymd(o.ts)==d).map(o=>o.no))+1;
+const items=p.i.map(([id,q])=>{const m=C.menu.find(x=>x.id==id)||{name:'Item '+id,price:0};return{n:m.name,p:m.price,q}});
+O.push({id:p.u,no,table:p.t,ts:p.s,items,note:p.n||'',customer:p.customer||null,served:0,paid:p.paid||0});sv();$('day').value=d;draw();slip(p.u)}
+function fromHash(){const m=location.hash.match(/o=([\w-]+)/);if(m){try{add(dec(m[1]))}catch(e){toast('Bad link')}history.replaceState(0,'',location.pathname)}}
+function receivePayload(p){if(!p||!Array.isArray(p.i)||!p.t)return toast('Invalid order');add(p)}
+function checkPending(){try{const raw=localStorage.getItem('pending-order');if(raw){const p=JSON.parse(raw);if(p&&p.u&&!O.some(o=>o.id==p.u)){receivePayload(p)}}}catch(e){}}
+window.addEventListener('storage',e=>{if(e.key=='pending-order'&&e.newValue){try{receivePayload(JSON.parse(e.newValue))}catch(err){toast('Invalid order')}}});
+if('BroadcastChannel' in window){const orderChannel=new BroadcastChannel('restaurant-orders');orderChannel.onmessage=e=>receivePayload(e.data)}
+checkPending();
+$('imp').onclick=()=>{const text=$('paste').value.trim();const m=text.match(/o=([\w-]+)/);if(m){try{add(dec(m[1]));$('paste').value=''}catch(e){toast('Bad link')}return}
+const tm=text.match(/(?:TABLE|TABLE NO\.?)\s+(\d+)/i);if(!tm)return toast('No valid order found');const table=+tm[1];const items=[];text.split(/\r?\n/).forEach(line=>{const qm=line.match(/^\s*(\d+)\s*[x×]\s*(.+?)\s*(?:-|–|—)/);if(!qm)return;const q=+qm[1],name=qm[2].trim().replace(/\s+[-–—]\s*₹?[^]*$/,'').trim();const menuItem=C.menu.find(x=>x.name.toLowerCase()==name.toLowerCase());if(menuItem)items.push([menuItem.id,q])});if(!items.length)return toast('No items found');const nm=text.match(/(?:^|\n)Note:\s*(.+)$/i);const p={u:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:table,s:Date.now(),i:items,n:nm?nm[1].trim():''};add(p);$('paste').value='';};
+function draw(){const d=$('day').value,L=O.filter(o=>ymd(o.ts)==d).sort((a,b)=>b.ts-a.ts),P=L.filter(o=>o.paid),sold={};
+L.forEach(o=>o.items.forEach(i=>sold[i.n]=(sold[i.n]||0)+i.q));const best=Object.entries(sold).sort((a,b)=>b[1]-a[1])[0];
+$('st').innerHTML=`<div>Orders<b>${L.length}</b></div><div>Earned (paid)<b>${money(P.reduce((s,o)=>s+tot(o),0))}</b></div><div>Pending<b>${money(L.filter(o=>!o.paid).reduce((s,o)=>s+tot(o),0))}</b></div><div>Best seller<b style="font-size:16px">${best?esc(best[0])+' ×'+best[1]:'-'}</b></div>`;
+$('ls').innerHTML=L.map(o=>`<div class=card><div style="display:flex;justify-content:space-between"><b>#${o.no} · Table ${o.table}</b><span class=mu>${new Date(o.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span></div>${o.customer?`<div><b>👤 ${esc(o.customer.name)}</b> · ${esc(o.customer.phone)}</div>`:''}${o.items.map(i=>`<div>${i.q} × ${esc(i.n)}</div>`).join('')}${o.note?`<div class=mu>📝 ${esc(o.note)}</div>`:''}
+<div><b>${money(tot(o))}</b>${dsc(o)?` <span class=mu>(discount −${money(dsc(o))})</span>`:''} <span class="pill ${o.served?'g':'y'}">${o.served?'Served':'Preparing'}</span> <span class="pill ${o.paid?'g':'y'}">${o.paid?'Paid · '+o.paid:'Not paid'}</span></div>
+<div class=row><button class="btn s g" onclick="a('${o.id}','s')">${o.served?'Undo served':'Served'}</button>${o.paid?`<button class="btn s l" onclick="a('${o.id}','u')">Undo paid</button>`:`<button class="btn s" onclick="a('${o.id}','c')">Paid Cash</button><button class="btn s" onclick="a('${o.id}','i')">Paid UPI</button>`}<button class="btn s l" onclick="a('${o.id}','d')">Discount</button><button class="btn s l" onclick="slip('${o.id}')">Slip / Bill</button><button class="btn s r" onclick="a('${o.id}','x')">Delete</button></div></div>`).join('')||'<p class="c mu">No orders for this day.</p>'}
+function a(id,k){const o=O.find(x=>x.id==id);if(k=='s')o.served=+!o.served;if(k=='c')o.paid='Cash';if(k=='i')o.paid='UPI';if(k=='u')o.paid=0;
+if(k=='d'){const v=prompt('Discount? Type 10% or 50 (rupees). Type 0 to remove.');if(v===null)return;const n=parseFloat(v)||0;o.d=n?{t:/%/.test(v)?'%':'₹',v:n}:null}
+if(k=='x'){if(!confirm('Delete this order?'))return;O=O.filter(x=>x!=o)}sv();draw()}
+function slip(id){const o=O.find(x=>x.id==id),m=document.createElement('div');m.className='modal';m.onclick=e=>{if(e.target==m)m.remove()};
+m.innerHTML=`<div><h3 style="margin:0">KITCHEN SLIP</h3>Order #${o.no} · Table ${o.table}<br>${new Date(o.ts).toLocaleString()}<hr>${o.items.map(i=>`${i.q} × ${esc(i.n)} <span style="float:right">${money(i.p*i.q)}</span><br>`).join('')}${o.note?`<hr>Note: ${esc(o.note)}`:''}<hr>${dsc(o)?`Discount: −${money(dsc(o))}<br>`:''}<b>TOTAL ${money(tot(o))}</b><div class="row no"><button class="btn s" onclick="print()">🖨 Print</button><button class="btn s l" onclick="this.closest('.modal').remove()">Close</button></div></div>`;document.body.append(m)}
+const dl=(n,t,x)=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([t],{type:x}));l.download=n;l.click()};
+$('bk').onclick=()=>dl('orders-backup-'+ymd(Date.now())+'.json',JSON.stringify(O),'application/json');
+$('csv').onclick=()=>dl('orders.csv',['Date,Order,Table,Customer Name,Phone,Items,Subtotal,Discount,Total,Paid'].concat(O.map(o=>[ymd(o.ts),o.no,o.table,'"'+(o.customer?o.customer.name:'')+'"','"'+(o.customer?o.customer.phone:'')+'"','"'+o.items.map(i=>i.q+'x '+i.n).join('; ')+'"',sub(o),dsc(o),tot(o),o.paid||'No'].join(','))).join('\n'),'text/csv');
+$('rs').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const n=JSON.parse(t);n.forEach(o=>{if(!O.some(x=>x.id==o.id))O.push(o)});sv();draw();toast('Restored')})};
+start();
 </script></body></html>
