@@ -1,6 +1,15 @@
-<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Table QR codes</title><link rel=stylesheet href=style.css><script src=config.js></script><script src=https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js></script>
+<!doctype html>
+<html lang=en>
+  <head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+    <title>Table QR codes</title><link rel=stylesheet href=style.css><script src=config.js>
+      
+    </script><script src=https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js></script>
 <style>.g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.q{background:#fff;border-radius:16px;padding:16px;text-align:center;break-inside:avoid;border:2px dashed #e8590c}.q div{display:inline-block}@media print{.no{display:none}.modal{display:none}body>*:not(.modal){display:block!important}}</style></head><body>
-<div class=wrap><div class=no><h2>Table QR codes</h2><label>Your website address (where these files are hosted)</label><input id=site><div class=row><button class=btn id=go>Make QR codes</button><button class="btn g" onclick=print()>🖨 Print</button><a class="btn l" href=counter.html style="text-decoration:none;text-align:center">Open counter menu</a></div><p id=menuStatus class=mu>Menu sync ready</p></div><div class=g2 id=g></div></div>
+<div class=wrap><div class=no><h2>Table QR codes</h2>
+  <label>Your website address (where these files are hosted)</label>
+  <input id=site><div class=row><button class=btn id=go>Make QR codes</button>
+    <button class="btn g" onclick=print()>🖨 Print</button><a class="btn l" href=counter.html style="text-decoration:none;text-align:center">Open counter menu</a></div>
+  <p id=menuStatus class=mu>Menu sync ready</p></div><div class=g2 id=g></div></div>
 <script src=common.js></script><script>
 $('site').value=localStorage.site||base();
 function mk(){let s=$('site').value.trim();if(!s.endsWith('/'))s+='/';localStorage.site=s;$('g').innerHTML='';
